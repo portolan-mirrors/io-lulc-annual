@@ -7,7 +7,7 @@
   "id": "io-lulc-annual",
   "title": "Impact Observatory 10 m Annual Land Use Land Cover",
   "description": "A Portolan mirror of Impact Observatory's global 10 m land use and land cover maps, one map per year from 2017, made with Esri and Microsoft from Sentinel-2 imagery. The COGs stay in Impact Observatory's public bucket on AWS; this catalog adds item JSON, a stac-geoparquet index, a global overview per year, a style and the class legend. Read the [agent guide](AGENTS.md) before querying.",
-  "updated": "2026-12-24T22:26:25Z",
+  "updated": "2026-12-24T22:28:13Z",
   "links": [
     {
       "rel": "root",

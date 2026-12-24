@@ -56,15 +56,14 @@ ORDER BY tile;
 ```
 
   Claim check: from 2022 on, every tile exists every year. This returns each
-  tile and year, from 2022 to the newest year, that has no item, and should
-  return no rows:
+  tile of any year, paired with each year from 2022 to the newest, that has no
+  item, and should return no rows:
 
 ```sql
 -- claim check: every tile exists in every year from 2022 to the newest
 WITH t AS (
   SELECT "io:supercell_id" AS tile, year
   FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet')
-  WHERE year >= 2022
 )
 SELECT a.tile, y.year
 FROM (SELECT DISTINCT tile FROM t) a

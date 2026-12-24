@@ -154,8 +154,8 @@ between two years, and the overviews.
   other years", so 2017 "may have less accurate land cover class assignments".
 - **Not every tile exists for every year.** Before 2022, some tiles are missing.
   The agent guide has a query that lists them.
-  <!-- claim check: from 2022 to the newest year, every tile exists every year; rows disprove it
-  WITH t AS (SELECT "io:supercell_id" AS tile, year FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet') WHERE year >= 2022)
+  <!-- claim check: every tile of any year exists in every year from 2022 to the newest; rows disprove it
+  WITH t AS (SELECT "io:supercell_id" AS tile, year FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet'))
   SELECT a.tile, y.year
   FROM (SELECT DISTINCT tile FROM t) a
   CROSS JOIN (SELECT unnest(range(2022, (SELECT max(year) FROM t) + 1)) AS year) y
