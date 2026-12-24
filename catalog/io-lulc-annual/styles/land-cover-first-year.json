@@ -3,7 +3,7 @@
   "name": "Land use and land cover 2017",
   "metadata": {
     "io:year": "first",
-    "portolan:description": "Land use and land cover in the first year of the series, from that year's global overview COG, in the color table Impact Observatory embeds in every tile. No data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+    "description": "Land use and land cover in the first year of the series, from that year's global overview COG, in the color table Impact Observatory embeds in every tile. No data is transparent. Needs maplibre-cog-protocol for cog:// sources."
   },
   "sources": {
     "basemap": {

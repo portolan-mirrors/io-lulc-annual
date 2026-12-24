@@ -100,16 +100,19 @@ FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-l
 GROUP BY year ORDER BY year;
 ```
 
-The tiles of two years for one point, for a change study (Nairobi):
+The tiles of two years for one point are in the README quickstart. A point
+near a zone edge falls in two tiles of one year (see Overlap above); this
+returns both 2024 tiles for a point on the 72° W zone line in New England:
 
 ```sql
 INSTALL spatial; LOAD spatial;
-SELECT id, year, assets.data.href AS cog
+SELECT id, "proj:code"
 FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet')
-WHERE year IN (2017, 2024)
-  AND ST_Intersects(geometry, ST_Point(36.82, -1.29))
-ORDER BY year, id;
+WHERE year = 2024 AND ST_Intersects(geometry, ST_Point(-72.0, 44.0))
+ORDER BY id;
 ```
+
+It returns `18T-2024` (EPSG:32618) and `19T-2024` (EPSG:32619).
 
 Class areas in a small window around central Nairobi for two years, read from the
 COGs with rasterio (a window of the 10 m grid, so only a few blocks are

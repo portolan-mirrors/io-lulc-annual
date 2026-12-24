@@ -13,7 +13,8 @@ same way a reader's session would.
 A query must succeed and, when it reads data, return at least one row: an
 empty result means the documents promise something the data no longer holds.
 Exact values are not pinned, because the index grows with each new year.
-A block that starts with "-- claim check" is a contradiction query and must
+A block that starts with "-- claim check", or an HTML comment that starts
+with "claim check" and holds a query, is a contradiction query and must
 return no rows.
 
 The queries read the published index over HTTPS, so this gate
@@ -32,6 +33,19 @@ import duckdb
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = sorted(ROOT.glob("catalog/**/*.md"))
 BLOCK = re.compile(r"^```sql\s*$(.*?)^```\s*$", re.M | re.S)
+# A claim check can also sit in an HTML comment beside the claim, as the
+# catalog grader reads it: the SQL starts at the first SELECT or WITH.
+COMMENT = re.compile(r"<!--(.*?)-->", re.S)
+COMMENT_SQL = re.compile(r"\b(SELECT|WITH)\b", re.I)
+
+
+def comment_checks(text: str) -> list[str]:
+    out = []
+    for body in COMMENT.findall(text):
+        m = COMMENT_SQL.search(body)
+        if m and body.strip().lower().startswith("claim check"):
+            out.append("-- claim check\n" + body[m.start():])
+    return out
 
 
 def check_block(con, sql: str) -> int:
@@ -73,7 +87,8 @@ def main() -> int:
     failures = 0
     total = 0
     for doc in DOCS:
-        blocks = BLOCK.findall(doc.read_text())
+        text = doc.read_text()
+        blocks = BLOCK.findall(text) + comment_checks(text)
         if not blocks:
             continue
         rel = doc.relative_to(ROOT)

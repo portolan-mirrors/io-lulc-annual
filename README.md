@@ -62,7 +62,8 @@ existing checksum table it hashes only new or replaced objects. GDAL
 ## How this mirror stays current
 
 `.github/workflows/sync.yml` runs weekly (Tuesday 05:23 UTC) and on demand,
-with `force` and `dry_run` inputs. No agent or person takes part.
+with `force` and `dry_run` inputs. Only a run on `main` publishes; a manual run
+from any other branch is a dry run. No agent or person takes part.
 
 1. `tools/sync.py` lists the upstream bucket (about 6,700 objects, seconds,
    anonymous) and compares it on (key, size, ETag) with the listing the

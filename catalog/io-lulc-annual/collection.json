@@ -101,7 +101,7 @@
       ]
     }
   },
-  "updated": "2026-12-24T22:17:41Z",
+  "updated": "2026-12-24T22:23:48Z",
   "item_assets": {
     "data": {
       "type": "image/tiff; application=geotiff; profile=cloud-optimized",
@@ -1198,8 +1198,8 @@
         "style",
         "default"
       ],
-      "file:size": 1214,
-      "file:checksum": "12209905b5ad4a2c06ba74888a353884b1b2085b75b6523a6dd48d5142acac03e286"
+      "file:size": 1205,
+      "file:checksum": "122096d59ccfca1c48985a990e79c8a5f81f1bc65ee72182d166396f75b415cbd548"
     },
     "style-first-year": {
       "href": "./styles/land-cover-first-year.json",
@@ -1209,8 +1209,8 @@
       "roles": [
         "style"
       ],
-      "file:size": 1212,
-      "file:checksum": "12208112e53cb1137ac2b49881c687b6162b99e189252022faeb5b98ffa5954b6745"
+      "file:size": 1203,
+      "file:checksum": "1220a1c2ad57f608c95bfbc8349db5ba638e45e37f77549cf040abe8dd5149efc6a2"
     },
     "thumbnail": {
       "href": "./thumbnail.png",

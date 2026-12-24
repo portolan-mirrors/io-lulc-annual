@@ -50,6 +50,7 @@ jobs:
       id-token: write
     outputs:
       changed: ${{ steps.detect.outputs.changed }}
+      publish: ${{ steps.gate.outputs.publish }}
       years: ${{ steps.detect.outputs.years }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -82,8 +83,23 @@ jobs:
           CI_LIGHT: "1"
         run: python tests/run_all.py
 
+      # Expressions compare strings case-insensitively, so the main-only
+      # check is made here, case-sensitively, once.
+      - name: Decide whether this run publishes
+        id: gate
+        env:
+          CHANGED: ${{ steps.detect.outputs.changed }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          publish=false
+          if [ "$CHANGED" = "true" ] && [ "$DRY_RUN" != "true" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            publish=true
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish (ref $GITHUB_REF, changed $CHANGED, dry run $DRY_RUN)"
+
       - name: Assume the Source Cooperative write role
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run && github.ref == 'refs/heads/main'
+        if: steps.gate.outputs.publish == 'true'
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
           role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
@@ -93,7 +109,7 @@ jobs:
       # Saved before anything is published, so a failure after the publish
       # still leaves the commit job (rerun from the run page) its files.
       - name: Keep the rebuilt tracked files
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run && github.ref == 'refs/heads/main'
+        if: steps.gate.outputs.publish == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tracked-metadata
@@ -107,17 +123,17 @@ jobs:
           if-no-files-found: error
 
       - name: Publish the catalog
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run && github.ref == 'refs/heads/main'
+        if: steps.gate.outputs.publish == 'true'
         run: python tools/publish.py --confirm
 
       - name: Run the documented queries against the new publication
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run && github.ref == 'refs/heads/main'
+        if: steps.gate.outputs.publish == 'true'
         run: python tests/test_doc_queries.py
 
       # Last: until this succeeds the next run sees the old state and
       # rebuilds again, so a failure anywhere above is retried.
       - name: Advance the sync state
-        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run && github.ref == 'refs/heads/main'
+        if: steps.gate.outputs.publish == 'true'
         run: python tools/publish_state.py --confirm
 
   # Commits the tracked files the rebuild rewrites (extent, summaries,
@@ -127,7 +143,7 @@ jobs:
   # rerunning this job from the run page commits the saved files.
   commit:
     needs: sync
-    if: needs.sync.outputs.changed == 'true' && !inputs.dry_run && github.ref == 'refs/heads/main'
+    if: needs.sync.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write

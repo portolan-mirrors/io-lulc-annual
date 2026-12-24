@@ -21,7 +21,11 @@ cropland that replaces forest. Read the [agent guide](AGENTS.md) before querying
 Each item is one tile of one year's map. Tiles follow the Sentinel-2 UTM grid:
 one tile per UTM zone and latitude band (for example `18T`), in the zone's own
 WGS 84 / UTM projection. The item id is `<tile>-<year>`, the same id that
-Impact Observatory's own STAC API uses. Each item links its COG in place in the
+Impact Observatory's own STAC API uses.
+<!-- claim check: every id is <tile>-<year> and every tile is in its UTM zone's CRS; rows disprove it
+SELECT id FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet')
+WHERE id <> "io:supercell_id" || '-' || CAST(year AS VARCHAR)
+   OR NOT regexp_matches("proj:code", '^EPSG:32[67]' || substr("io:supercell_id", 1, 2) || '$') --> Each item links its COG in place in the
 publisher's public bucket `s3://io-10m-annual-lulc` (AWS `us-west-2`), so this
 mirror hosts none of the 10 m data.
 
@@ -112,6 +116,33 @@ between two years, and the overviews.
 - Training or stratifying samples for other land cover work, with the caveats
   below.
 
+## Not suited for
+
+- **Official or legal statistics** of land cover or deforestation for a
+  country or a parcel. The maps carry no per-pixel confidence and no per-class
+  accuracy, only the publisher's stated "assessed average accuracy of over 75%".
+- **Change at the scale of a few pixels.** A difference of one or two pixels
+  between years is within the model's error. Aggregate over an area, or
+  confirm with imagery.
+- **Measuring tree cover inside towns.** By Esri's note above, yards, parks and
+  groves are mapped as built area.
+- **Analysis on the overviews.** They are about 1.2 km pixels, built for maps
+  of the world.
+
+## Known biases
+
+- **Built area is broad.** The class follows land use, so it over-states
+  impervious surface in leafy suburbs. Count trees and built area together
+  for urban canopy work, or use a canopy dataset.
+- **Bare ground against vegetation.** The AWS registry entry says the July 2023
+  time series reduces "the amount of anomalous change between classes,
+  particularly between 'Bare' and any of the vegetative classes". Expect more
+  of that confusion in dry regions, and check a change between bare ground and
+  rangeland or crops against imagery.
+- **2017 has fewer images** (see below), so a change measured from 2017 mixes
+  real change with the weaker first map. Prefer 2018 as the baseline where
+  that is possible.
+
 ## Limitations and known issues
 
 - **Accuracy.** The publisher states an assessed average accuracy of over 75%
@@ -123,6 +154,10 @@ between two years, and the overviews.
   other years", so 2017 "may have less accurate land cover class assignments".
 - **Not every tile exists for every year.** Before 2022, some tiles are missing.
   The agent guide has a query that lists them.
+  <!-- claim check: from 2022 on every tile exists every year; rows disprove it
+  WITH t AS (SELECT "io:supercell_id" AS tile, year FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet') WHERE year >= 2022)
+  SELECT a.tile, y.year FROM (SELECT DISTINCT tile FROM t) a CROSS JOIN (SELECT DISTINCT year FROM t) y
+  WHERE NOT EXISTS (SELECT 1 FROM t WHERE t.tile = a.tile AND t.year = y.year) -->
 - **Tiles overlap.** A tile covers its UTM zone plus a margin into the next
   zone, so a point near a zone edge falls in two tiles of the same year. Choose
   one tile, or mosaic them, and do not count a pixel twice.
@@ -130,7 +165,11 @@ between two years, and the overviews.
   cover.
 - **Antimeridian.** Footprints of tiles that cross 180° are split into two
   polygons, and their `bbox` has its west edge greater than its east edge, as
-  STAC specifies. The publisher's own API writes such a bbox as `[-180, …, 180, …]`.
+  STAC specifies. The publisher's own API writes such a bbox as
+  `[-180, …, 180, …]`. All such tiles are in UTM zones 1 and 60.
+  <!-- claim check: only zone 1 and zone 60 tiles have a bbox whose west edge exceeds its east edge; rows disprove it
+  SELECT id FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet')
+  WHERE bbox.xmin > bbox.xmax AND substr("io:supercell_id", 1, 2) NOT IN ('01', '60') -->
 - **Revisions.** Impact Observatory has reprocessed earlier years in place: the
   AWS registry entry says "a new time series was provided July 2023 to reduce
   anomalous change". An item's `updated` is the `LastModified` time of its COG
