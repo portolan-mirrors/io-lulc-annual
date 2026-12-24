@@ -33,18 +33,28 @@ import duckdb
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = sorted(ROOT.glob("catalog/**/*.md"))
 BLOCK = re.compile(r"^```sql\s*$(.*?)^```\s*$", re.M | re.S)
-# A claim check can also sit in an HTML comment beside the claim, as the
-# catalog grader reads it: the SQL starts at the first SELECT or WITH.
+# A claim check can also sit in an HTML comment beside the claim: a first
+# line "claim check: <the claim>", then the query on lines of its own.
 COMMENT = re.compile(r"<!--(.*?)-->", re.S)
-COMMENT_SQL = re.compile(r"\b(SELECT|WITH)\b", re.I)
+COMMENT_SQL = re.compile(r"^\s*(SELECT|WITH)\b", re.I | re.M)
+EITHER = re.compile(r"^```sql\s*$(.*?)^```\s*$|<!--(.*?)-->", re.M | re.S)
 
 
-def comment_checks(text: str) -> list[str]:
+def comment_check(body: str) -> str | None:
+    """The SQL of a claim-check comment, from the first line that starts a query."""
+    if not body.strip().lower().startswith("claim check"):
+        return None
+    m = COMMENT_SQL.search(body, body.find("\n") + 1 if "\n" in body else len(body))
+    return "-- claim check\n" + body[m.start():] if m else None
+
+
+def blocks_of(text: str) -> list[str]:
+    """Fenced SQL blocks and claim-check comments, in document order."""
     out = []
-    for body in COMMENT.findall(text):
-        m = COMMENT_SQL.search(body)
-        if m and body.strip().lower().startswith("claim check"):
-            out.append("-- claim check\n" + body[m.start():])
+    for m in EITHER.finditer(text):
+        sql = m.group(1) if m.group(1) is not None else comment_check(m.group(2))
+        if sql is not None:
+            out.append(sql)
     return out
 
 
@@ -80,6 +90,21 @@ def self_test() -> None:
         except ValueError:
             continue
         raise SystemExit(f"error  self-test accepted {bad!r}")
+    doc = ("```sql\nCREATE TABLE t AS SELECT 1 AS x\n```\n"
+           "<!-- claim check: tiles with missing years\nSELECT x FROM t WHERE x <> 1 -->\n"
+           "<!-- a note, with no query -->\n"
+           "```sql\nDROP TABLE t\n```\n")
+    got = blocks_of(doc)
+    if len(got) != 3 or not got[1].startswith("-- claim check\nSELECT x FROM t"):
+        raise SystemExit(f"error  self-test parsed {got!r}")
+    for sql in got:
+        check_block(con, sql)
+    try:
+        check_block(con, comment_check("claim check: with a row\nSELECT 1"))
+    except ValueError:
+        pass
+    else:
+        raise SystemExit("error  self-test accepted a claim-check comment that returns a row")
 
 
 def main() -> int:
@@ -88,7 +113,7 @@ def main() -> int:
     total = 0
     for doc in DOCS:
         text = doc.read_text()
-        blocks = BLOCK.findall(text) + comment_checks(text)
+        blocks = blocks_of(text)
         if not blocks:
             continue
         rel = doc.relative_to(ROOT)

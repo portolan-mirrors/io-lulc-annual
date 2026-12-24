@@ -55,19 +55,20 @@ SELECT tile, years FROM t WHERE len(years) < (SELECT count(DISTINCT year) FROM r
 ORDER BY tile;
 ```
 
-  Claim check: from 2022 on, every tile exists every year. This returns the
-  tiles of a later year that some other year from 2022 on lacks, and should
+  Claim check: from 2022 on, every tile exists every year. This returns each
+  tile and year, from 2022 to the newest year, that has no item, and should
   return no rows:
 
 ```sql
--- claim check: every tile exists in every year from 2022 on
+-- claim check: every tile exists in every year from 2022 to the newest
 WITH t AS (
   SELECT "io:supercell_id" AS tile, year
   FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet')
   WHERE year >= 2022
 )
 SELECT a.tile, y.year
-FROM (SELECT DISTINCT tile FROM t) a CROSS JOIN (SELECT DISTINCT year FROM t) y
+FROM (SELECT DISTINCT tile FROM t) a
+CROSS JOIN (SELECT unnest(range(2022, (SELECT max(year) FROM t) + 1)) AS year) y
 WHERE NOT EXISTS (SELECT 1 FROM t WHERE t.tile = a.tile AND t.year = y.year);
 ```
 

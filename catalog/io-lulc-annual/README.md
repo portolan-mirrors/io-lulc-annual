@@ -22,10 +22,11 @@ Each item is one tile of one year's map. Tiles follow the Sentinel-2 UTM grid:
 one tile per UTM zone and latitude band (for example `18T`), in the zone's own
 WGS 84 / UTM projection. The item id is `<tile>-<year>`, the same id that
 Impact Observatory's own STAC API uses.
-<!-- claim check: every id is <tile>-<year> and every tile is in its UTM zone's CRS; rows disprove it
+<!-- claim check: every id is <tile>-<year>, and every tile is in its UTM zone's CRS for its hemisphere (bands C to M south, N to X north); rows disprove it
 SELECT id FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet')
 WHERE id <> "io:supercell_id" || '-' || CAST(year AS VARCHAR)
-   OR NOT regexp_matches("proj:code", '^EPSG:32[67]' || substr("io:supercell_id", 1, 2) || '$') --> Each item links its COG in place in the
+   OR "proj:code" <> 'EPSG:32' || CASE WHEN substr("io:supercell_id", 3, 1) < 'N' THEN '7' ELSE '6' END
+                     || substr("io:supercell_id", 1, 2) --> Each item links its COG in place in the
 publisher's public bucket `s3://io-10m-annual-lulc` (AWS `us-west-2`), so this
 mirror hosts none of the 10 m data.
 
@@ -121,9 +122,9 @@ between two years, and the overviews.
 - **Official or legal statistics** of land cover or deforestation for a
   country or a parcel. The maps carry no per-pixel confidence and no per-class
   accuracy, only the publisher's stated "assessed average accuracy of over 75%".
-- **Change at the scale of a few pixels.** A difference of one or two pixels
-  between years is within the model's error. Aggregate over an area, or
-  confirm with imagery.
+- **Change at the scale of a few pixels.** The publisher gives no per-pixel
+  confidence, so a small change between years cannot be told apart from model
+  error. Aggregate over an area, or confirm with imagery.
 - **Measuring tree cover inside towns.** By Esri's note above, yards, parks and
   groves are mapped as built area.
 - **Analysis on the overviews.** They are about 1.2 km pixels, built for maps
@@ -131,14 +132,13 @@ between two years, and the overviews.
 
 ## Known biases
 
-- **Built area is broad.** The class follows land use, so it over-states
-  impervious surface in leafy suburbs. Count trees and built area together
-  for urban canopy work, or use a canopy dataset.
+- **Built area is broad.** The class follows land use, so in leafy suburbs it
+  holds trees and lawns as well as impervious surface. Use a dedicated tree
+  canopy dataset for urban tree cover.
 - **Bare ground against vegetation.** The AWS registry entry says the July 2023
   time series reduces "the amount of anomalous change between classes,
-  particularly between 'Bare' and any of the vegetative classes". Expect more
-  of that confusion in dry regions, and check a change between bare ground and
-  rangeland or crops against imagery.
+  particularly between 'Bare' and any of the vegetative classes". Check a
+  change between bare ground and rangeland or crops against imagery.
 - **2017 has fewer images** (see below), so a change measured from 2017 mixes
   real change with the weaker first map. Prefer 2018 as the baseline where
   that is possible.
@@ -154,9 +154,11 @@ between two years, and the overviews.
   other years", so 2017 "may have less accurate land cover class assignments".
 - **Not every tile exists for every year.** Before 2022, some tiles are missing.
   The agent guide has a query that lists them.
-  <!-- claim check: from 2022 on every tile exists every year; rows disprove it
+  <!-- claim check: from 2022 to the newest year, every tile exists every year; rows disprove it
   WITH t AS (SELECT "io:supercell_id" AS tile, year FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet') WHERE year >= 2022)
-  SELECT a.tile, y.year FROM (SELECT DISTINCT tile FROM t) a CROSS JOIN (SELECT DISTINCT year FROM t) y
+  SELECT a.tile, y.year
+  FROM (SELECT DISTINCT tile FROM t) a
+  CROSS JOIN (SELECT unnest(range(2022, (SELECT max(year) FROM t) + 1)) AS year) y
   WHERE NOT EXISTS (SELECT 1 FROM t WHERE t.tile = a.tile AND t.year = y.year) -->
 - **Tiles overlap.** A tile covers its UTM zone plus a margin into the next
   zone, so a point near a zone edge falls in two tiles of the same year. Choose
