@@ -49,7 +49,8 @@ check(round(bbox[0], 6) == 177.7 and round(bbox[2], 6) == -171.7, f"split bbox {
 
 def stac(item_id, href):
     return {"id": item_id, "geometry": g, "assets": {"supercell": {"href": href, "roles": ["data"]}},
-            "properties": {"proj:epsg": 32618, "proj:bbox": [0, 0, 1, 1], "proj:shape": [1, 1],
+            "properties": {"datetime": "2024-01-01T00:00:00Z", "start_datetime": "2024-01-01T00:00:00Z",
+                           "end_datetime": "2024-12-31T23:59:59.995000Z", "proj:epsg": 32618, "proj:bbox": [0, 0, 1, 1], "proj:shape": [1, 1],
                            "proj:transform": [10, 0, 0, 0, -10, 0, 0, 0, 1]}}
 
 
@@ -84,6 +85,22 @@ raises(lambda: build_items.build([stac("18T-2024", href)], [obj], {}), "a missin
 stale = {"18T_2024.tif": dict(csum["18T_2024.tif"], etag="y")}
 raises(lambda: build_items.build([stac("18T-2024", href)], [obj], stale), "a stale checksum")
 raises(lambda: build_items.build([stac("18T-2023", href)], [obj], csum), "an id that names another year")
+raises(lambda: build_items.build([stac("18T-2024", href), stac("18T-2024b", href)], [obj], csum),
+       "two STAC items that link one object")
+nested = "https://io-10m-annual-lulc.s3.us-west-2.amazonaws.com/archive/18T_2024.tif"
+raises(lambda: build_items.build([stac("18T-2024", nested)], [obj], csum), "a key under another prefix")
+wrong_year = stac("18T-2024", href)
+wrong_year["properties"]["end_datetime"] = "2025-01-01T00:00:00Z"
+raises(lambda: build_items.build([wrong_year], [obj], csum), "an interval outside the key's year")
+kept = build_items.build([stac("18T-2024", href)], [obj], csum)[0]["properties"]
+check(kept["end_datetime"] == "2024-12-31T23:59:59.995000Z", "the publisher's interval is kept")
+
+# bbox rounding never shrinks the box inside its geometry
+tiny = poly([10.00000004, -79.99995554068569], [11.00000006, -79.99995554068569],
+            [11.00000006, 1.00000001], [10.00000004, 1.00000001], [10.00000004, -79.99995554068569])
+b = build_items.stac_bbox(tiny)
+check(b[0] <= 10.00000004 and b[1] <= -79.99995554068569 and b[2] >= 11.00000006 and b[3] >= 1.00000001,
+      f"outward rounding: {b}")
 
 if failures:
     raise SystemExit(f"{len(failures)} failure(s)")

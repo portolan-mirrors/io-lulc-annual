@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import shutil
 import sys
 import urllib.request
@@ -233,7 +234,20 @@ def nav_url(year: int, zone: str) -> str:
     return browser_url(f"{COLLECTION_ID}/{year}/{zone}/catalog.json")
 
 
-def overview_asset(year: int, latest: bool) -> dict | None:
+def iso(value) -> str:
+    """An item time as RFC 3339 text; rows read back from Parquet hold datetimes."""
+    if isinstance(value, str):
+        return value
+    text = value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return text
+
+
+def interval(items: list[dict]) -> tuple[str, str]:
+    return (min(iso(i["properties"]["start_datetime"]) for i in items),
+            max(iso(i["properties"]["end_datetime"]) for i in items))
+
+
+def overview_asset(year: int, latest: bool, span: tuple[str, str]) -> dict | None:
     path = OVERVIEWS / f"io-lulc-{year}-overview.tif"
     if not path.exists():
         return None
@@ -242,6 +256,9 @@ def overview_asset(year: int, latest: bool) -> dict | None:
         shape = [src.height, src.width]
         transform = list(src.transform)[:6]
         code = f"EPSG:{src.crs.to_epsg()}"
+        pixel = abs(src.transform.a)
+    # the overview's own pixel size, not the 10 m of the tiles it summarizes
+    band = dict(BAND, **{"raster:spatial_resolution": round(pixel, 6), "raster:sampling": "area"})
     return {
         "href": f"./overviews/{path.name}",
         "type": COG_TYPE,
@@ -250,15 +267,15 @@ def overview_asset(year: int, latest: bool) -> dict | None:
                         "mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For "
                         "maps of the whole world; use the item COGs for analysis."),
         "roles": ["visual", "overview"] if latest else ["overview"],
-        "start_datetime": f"{year}-01-01T00:00:00Z",
-        "end_datetime": f"{year}-12-31T23:59:59Z",
+        "start_datetime": span[0],
+        "end_datetime": span[1],
         "file:size": path.stat().st_size,
         "file:checksum": sha256_multihash(path),
         "proj:code": code,
         "proj:shape": shape,
         "proj:transform": transform,
         "nodata": 0,
-        "bands": [BAND],
+        "bands": [band],
         "classification:classes": CLASSES,
     }
 
@@ -367,8 +384,8 @@ def main() -> None:
     # --- the tracked collection
     lats = [r["bbox"][1] for r in rows] + [r["bbox"][3] for r in rows]
     coll["extent"] = {
-        "spatial": {"bbox": [[-180.0, round(min(lats), 6), 180.0, round(max(lats), 6)]]},
-        "temporal": {"interval": [[f"{years[0]}-01-01T00:00:00Z", f"{years[-1]}-12-31T23:59:59Z"]]},
+        "spatial": {"bbox": [[-180.0, math.floor(min(lats) * 1e6) / 1e6, 180.0, math.ceil(max(lats) * 1e6) / 1e6]]},
+        "temporal": {"interval": [list(interval(rows))]},
     }
     coll["updated"] = updated
     coll["io:source_updated"] = max(r["properties"]["updated"] for r in rows)
@@ -390,15 +407,18 @@ def main() -> None:
         "file:checksum": sha256_multihash(parquet),
         "table:row_count": len(rows),
     }
+    # an overview of a year that no longer has items is dropped
+    for key in [k for k in assets if k.startswith("overview-")]:
+        if int(key.split("-", 1)[1]) not in per_year:
+            del assets[key]
     for year in years:
         latest = year == years[-1]
-        asset = overview_asset(year, latest)
+        asset = overview_asset(year, latest, interval(per_year[year]))
         key = f"overview-{year}"
         if asset is not None:
             assets[key] = asset
         elif key in assets:
-            roles = ["visual", "overview"] if latest else ["overview"]
-            assets[key]["roles"] = roles
+            assets[key]["roles"] = ["visual", "overview"] if latest else ["overview"]
     for key, asset in assets.items():
         href = asset.get("href", "")
         if href.startswith("./") and not key.startswith("overview-") and key != "items":

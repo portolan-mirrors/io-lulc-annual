@@ -8,8 +8,11 @@
   zone holds 20 or more items (the subcatalog fan-out).
 * the generated Markdown holds no code fence except the one SQL block
   assemble.py writes into each AGENTS.md.
-* every year in the tree has an overview asset with a datetime interval, and
-  the newest one is the `visual` overview the default style draws.
+* every year in the tree has an overview asset with a datetime interval, no
+  overview outlives its year, and the newest one is the only `visual`
+  overview and the one the default style draws.
+* the file:size and file:checksum of every collection asset on disk match
+  the file.
 
 Runs on the full tree, locally and in CI after `assemble.py --from-published`.
 
@@ -17,6 +20,7 @@ Run: python3 tests/test_generated.py   (needs pyarrow)
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -70,6 +74,21 @@ def main() -> int:
                     errors.append(f"{rel}/{name}: {len(fences)} fence lines, expected {expected}")
 
         assets = coll.get("assets", {})
+        # the declared file metadata of every asset present on disk matches it
+        for key, asset in assets.items():
+            href = asset.get("href", "")
+            local = coll_dir / href[2:] if href.startswith("./") else None
+            if local is None or not local.exists():
+                continue
+            digest = "1220" + hashlib.sha256(local.read_bytes()).hexdigest()
+            if asset.get("file:size") != local.stat().st_size or asset.get("file:checksum") != digest:
+                errors.append(f"{coll_dir.name}: asset {key} file:size or file:checksum is stale")
+        visual = [k for k, a in assets.items() if "overview" in a.get("roles", []) and "visual" in a["roles"]]
+        if len(visual) != 1:
+            errors.append(f"{coll_dir.name}: {len(visual)} visual overviews, expected 1")
+        for key in assets:
+            if key.startswith("overview-") and key.split("-", 1)[1] not in years:
+                errors.append(f"{coll_dir.name}: {key} has no year subcatalog")
         for year in years:
             asset = assets.get(f"overview-{year}")
             if not asset or not asset.get("start_datetime", "").startswith(year):

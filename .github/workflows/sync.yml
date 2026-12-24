@@ -152,7 +152,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(sync): rebuild from the io-10m-annual-lulc bucket (${YEARS:-no year})" -m "$summary" -- catalog/
-          git push
+          # main may have moved during the rebuild; put the generated commit on
+          # top of it. A conflict means someone edited a generated field by
+          # hand: the job fails and the saved files stay on the run page.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
   # One open issue per failure streak.
   report:
@@ -175,5 +179,5 @@ jobs:
           if [ -n "$number" ]; then
             gh issue comment "$number" --body "Failed again: $RUN_URL"
           else
-            gh issue create --title "$title" --body "A scheduled sync failed: $RUN_URL. See AGENTS.md, Sync, for what to check."
+            gh issue create --title "$title" --body "A scheduled sync failed: $RUN_URL. See https://github.com/${GH_REPO}#how-this-mirror-stays-current for what to check."
           fi

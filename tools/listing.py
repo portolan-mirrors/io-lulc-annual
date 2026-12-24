@@ -10,6 +10,7 @@ Usage: python tools/listing.py OUT.parquet
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 import boto3
 import pyarrow as pa
@@ -38,6 +39,8 @@ def list_bucket() -> list[dict]:
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     rows = list_bucket()
+    out = Path(argv[0])
+    out.parent.mkdir(parents=True, exist_ok=True)
     pq.write_table(pa.Table.from_pylist(rows, schema=SCHEMA), argv[0])
     print(f"{len(rows)} objects, {sum(r['size'] for r in rows) / 1e9:.1f} GB")
     return 0

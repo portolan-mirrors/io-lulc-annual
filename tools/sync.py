@@ -96,6 +96,7 @@ def diff(old: dict, new: dict) -> dict:
     return {
         "added": len(added), "removed": len(removed), "changed": len(changed),
         "new_years": sorted(new_years - old_years),
+        "removed_years": sorted(old_years - new_years),
         "years": sorted(touched & new_years),
         "sample_added": added[:50], "sample_removed": removed[:50],
         "sample_changed": changed[:50],
@@ -110,7 +111,7 @@ def output(**values: str) -> None:
                 fh.write(f"{k}={v}\n")
 
 
-def rebuild(years: list[int], all_years: list[int]) -> None:
+def rebuild(years: list[int], thumbnail: bool) -> None:
     if not CHECKSUMS.exists():
         fetch_checksums()
     run("checksums.py", str(LISTING), str(CHECKSUMS))
@@ -118,9 +119,10 @@ def rebuild(years: list[int], all_years: list[int]) -> None:
     run("build_items.py")
     for year in years:
         run("make_overview.py", str(year), str(COLL / "overviews" / f"io-lulc-{year}-overview.tif"))
-    run("assemble.py")
-    if all_years and all_years[-1] in years:
+    # before assemble.py, which records the thumbnail's size and checksum
+    if thumbnail:
         run("make_thumbnail.py")
+    run("assemble.py")
 
 
 def main() -> int:
@@ -129,13 +131,15 @@ def main() -> int:
                         help="rebuild even when the listing is unchanged")
     args = parser.parse_args()
 
+    LISTING.parent.mkdir(parents=True, exist_ok=True)
     run("listing.py", str(LISTING))
     new = signature(LISTING)
-    all_years = sorted({year_of(k) for k in new} - {None})
     if fetch_previous():
-        report = diff(signature(PREVIOUS), new)
+        old = signature(PREVIOUS)
+        report = diff(old, new)
     else:
-        report = diff({}, new)
+        old = {}
+        report = diff(old, new)
         report["note"] = "no state in the bucket yet"
     DIFF.parent.mkdir(parents=True, exist_ok=True)
     DIFF.write_text(json.dumps(report, indent=1))
@@ -150,7 +154,14 @@ def main() -> int:
     # Only the years with new or replaced tiles get a new overview. The
     # tracked collection.json keeps the overview assets of the other years.
     years = report["years"]
-    rebuild(years, all_years)
+    # The thumbnail shows the newest year: re-render it when that year's
+    # tiles changed, or when the newest year itself changed (a new year, or
+    # a withdrawn one).
+    new_years = sorted({year_of(k) for k in new} - {None})
+    old_years = sorted({year_of(k) for k in old} - {None})
+    newest_moved = bool(new_years) and (not old_years or old_years[-1] != new_years[-1])
+    thumbnail = bool(new_years) and (new_years[-1] in years or newest_moved)
+    rebuild(years, thumbnail)
     output(changed="true", years=",".join(str(y) for y in years))
     print("\nrebuilt; publish with tools/publish.py, then tools/publish_state.py")
     return 0

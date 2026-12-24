@@ -46,8 +46,8 @@ env -u AWS_PROFILE .venv/bin/python tools/checksums.py work/listing.parquet work
 for y in $(seq 2017 2025); do
   .venv/bin/python tools/make_overview.py $y catalog/io-lulc-annual/overviews/io-lulc-$y-overview.tif
 done
+.venv/bin/python tools/make_thumbnail.py                                        # before assemble, which hashes it
 .venv/bin/python tools/assemble.py                                              # items.parquet, tree, tracked fields
-.venv/bin/python tools/make_thumbnail.py
 env -u AWS_PROFILE .venv/bin/python tools/validate_cogs.py                      # rio-cogeo check of a sample
 .venv/bin/python tests/run_all.py                                               # the gates
 ```

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import json
 import os
 import shutil
 import subprocess
@@ -42,22 +43,21 @@ def run(cmd: list[str]) -> None:
 
 
 def overview_count(url: str) -> int:
-    out = subprocess.run(["gdalinfo", url], check=True, capture_output=True, text=True,
+    out = subprocess.run(["gdalinfo", "-json", url], check=True, capture_output=True, text=True,
                          env={**os.environ, **GDAL_ENV}).stdout
-    for line in out.splitlines():
-        if line.strip().startswith("Overviews:"):
-            return len(line.split(":", 1)[1].split(","))
-    return 0
+    bands = json.loads(out).get("bands") or [{}]
+    return len(bands[0].get("overviews", []))
 
 
 def fetch_coarse(key: str, dest: Path) -> Path:
+    """Copy the coarsest internal overview of KEY. Never reads the 10 m level."""
     url = f"/vsicurl/{UPSTREAM_HTTPS}/{key}"
     n = overview_count(url)
-    cmd = ["gdal_translate", "-q", "-co", "COMPRESS=LZW", "-co", "TILED=YES"]
-    if n:
-        cmd += ["-ovr", str(n - 1)]
+    if n == 0:
+        raise SystemExit(f"{key}: no internal overviews; refusing to read the full-resolution tile")
     out = dest / key
-    run(cmd + [url, str(out)])
+    run(["gdal_translate", "-q", "-co", "COMPRESS=LZW", "-co", "TILED=YES",
+         "-ovr", str(n - 1), url, str(out)])
     return out
 
 

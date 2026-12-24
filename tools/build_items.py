@@ -19,6 +19,7 @@ Usage: python tools/build_items.py
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from collections import Counter
@@ -63,10 +64,17 @@ def stac_bbox(geom: dict) -> list[float]:
     if geom["type"] == "MultiPolygon" and east_parts and west_parts:
         west = min(min(lon) for lon in east_parts)
         east = max(max(lon) for lon in west_parts)
-        return [round(west, 7), round(south, 7), round(east, 7), round(north, 7)]
+        return outward(west, south, east, north)
     west = min(min(lon) for lon, _lat in parts)
     east = max(max(lon) for lon, _lat in parts)
-    return [round(west, 7), round(south, 7), round(east, 7), round(north, 7)]
+    return outward(west, south, east, north)
+
+
+def outward(west: float, south: float, east: float, north: float, digits: int = 7) -> list[float]:
+    """Round a bbox to DIGITS decimals without shrinking it inside its geometry."""
+    f = 10 ** digits
+    return [math.floor(west * f) / f, math.floor(south * f) / f,
+            math.ceil(east * f) / f, math.ceil(north * f) / f]
 
 
 def normalize_geometry(geom: dict) -> dict:
@@ -108,6 +116,9 @@ def build_item(src: dict, obj: dict, checksum: dict) -> dict:
     if checksum["size"] != obj["size"] or checksum["etag"] != obj["etag"]:
         raise BuildError(f"{obj['key']}: checksum table is stale")
     props = src["properties"]
+    for field in ("datetime", "start_datetime", "end_datetime"):
+        if not str(props.get(field, "")).startswith(f"{year}-"):
+            raise BuildError(f"{src['id']}: {field} {props.get(field)!r} is not in {year}")
     geometry = normalize_geometry(src["geometry"])
     # A few publisher items carry float noise (-9.999999999999998 for -10)
     transform = [round(v, 6) + 0.0 for v in props["proj:transform"][:6]]
@@ -121,9 +132,9 @@ def build_item(src: dict, obj: dict, checksum: dict) -> dict:
         "bbox": stac_bbox(geometry),
         "properties": {
             "title": f"Land use and land cover {year}, tile {tile}",
-            "datetime": f"{year}-01-01T00:00:00Z",
-            "start_datetime": f"{year}-01-01T00:00:00Z",
-            "end_datetime": f"{year}-12-31T23:59:59Z",
+            "datetime": props["datetime"],
+            "start_datetime": props["start_datetime"],
+            "end_datetime": props["end_datetime"],
             "year": year,
             "io:supercell_id": tile,
             "proj:code": proj_code(src),
@@ -160,9 +171,13 @@ def build(stac_items: list[dict], listing: list[dict], checksums: dict[str, dict
     for src in stac_items:
         hrefs = [a["href"] for a in src["assets"].values() if "data" in a.get("roles", [])]
         # The API writes both virtual-hosted and path-style S3 URLs.
-        if len(hrefs) != 1 or not any(hrefs[0].startswith(p) for p in UPSTREAM_PREFIXES):
+        prefix = next((p for p in UPSTREAM_PREFIXES if len(hrefs) == 1 and hrefs[0].startswith(p)), None)
+        if prefix is None:
             raise BuildError(f"{src['id']}: unexpected assets {hrefs}")
-        by_key[hrefs[0].rsplit("/", 1)[1]] = src
+        key = hrefs[0][len(prefix):]
+        if key in by_key:
+            raise BuildError(f"{src['id']} and {by_key[key]['id']} both link {key}")
+        by_key[key] = src
     missing_obj = sorted(set(by_key) - set(objects))
     missing_item = sorted(set(objects) - set(by_key))
     if missing_obj or missing_item:

@@ -79,8 +79,10 @@ with tempfile.TemporaryDirectory() as d:
     check(len(overviews) == 1 and overviews[0][0] == "2026", f"one overview for 2026: {overviews}")
     check("make_thumbnail.py" in names, "a new newest year re-renders the thumbnail")
     order = [n for n in names if n != "make_overview.py"]
-    check(order == ["listing.py", "checksums.py", "fetch_stac.py", "build_items.py", "assemble.py",
-                    "make_thumbnail.py"], f"step order: {order}")
+    check(order == ["listing.py", "checksums.py", "fetch_stac.py", "build_items.py",
+                    "make_thumbnail.py", "assemble.py"], f"step order: {order}")
+    check(names.index("make_overview.py") < names.index("make_thumbnail.py"),
+          "the overview is built before the thumbnail renders it")
 
     replaced = [("01C_2024.tif", 10, "e9")] + BASE[1:]
     rc, names, steps, out, report = run_main(tmp, BASE, replaced)
@@ -88,6 +90,27 @@ with tempfile.TemporaryDirectory() as d:
 
     rc, names, steps, out, report = run_main(tmp, BASE, BASE[:2])
     check(report["removed"] == 1 and report["years"] == [], "a removed non-COG touches no year")
+    check("make_thumbnail.py" not in names, "a removed non-COG keeps the thumbnail")
+
+    older = [("01C_2023.tif", 9, "d1")] + BASE
+    rc, names, steps, out, report = run_main(tmp, older, [("01C_2023.tif", 9, "d1")])
+    check(report["removed_years"] == [2024] and report["years"] == [],
+          f"a withdrawn year is reported: {report}")
+    check("make_thumbnail.py" in names and "make_overview.py" not in names,
+          "a withdrawn newest year re-renders the thumbnail from the year before")
+
+    # a fresh checkout has no work/: it must exist before listing.py writes
+    nested = tmp / "fresh" / "work" / "listing.parquet"
+    seen = []
+
+    def strict_run(script, *args):
+        if script == "listing.py":
+            seen.append(nested.parent.is_dir())
+            write_listing(nested, BASE)
+
+    sync.run, sync.LISTING = strict_run, nested
+    sync.main()
+    check(seen == [True], "work/ is created before listing.py runs")
 
     rc, names, steps, out, report = run_main(tmp, None, BASE)
     check("changed=true" in out and report["added"] == 3, "no state yet: everything is new")
