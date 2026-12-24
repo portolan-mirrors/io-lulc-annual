@@ -37,7 +37,7 @@ def sample() -> list[str]:
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    keys = sample() + [k for k in argv if k not in sample()]
+    keys = list(dict.fromkeys([*sample(), *argv]))
     if not keys:
         print("no tiles to validate", file=sys.stderr)
         return 1

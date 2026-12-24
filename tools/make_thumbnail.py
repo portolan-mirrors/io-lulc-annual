@@ -7,7 +7,11 @@ the overview is drawn over it in its embedded color table with nearest
 resampling, and nodata stays transparent. A render with less than 10% of data
 pixels is refused, and the previous thumbnail stays.
 
-Usage: python tools/make_thumbnail.py [YEAR]   (default: the newest overview)
+The overview is read from catalog/io-lulc-annual/overviews/ when it is
+there, and otherwise from the published copy over HTTPS, so a sync in a fresh
+checkout can render a year whose overview it did not rebuild.
+
+Usage: python tools/make_thumbnail.py [YEAR]   (default: the newest local overview)
 """
 
 from __future__ import annotations
@@ -23,7 +27,7 @@ import rasterio
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import COLL  # noqa: E402
+from common import COLL, COLLECTION_ID, PUBLIC_BASE  # noqa: E402
 
 W, H = 1024, 683
 R = 6378137.0
@@ -51,18 +55,21 @@ def warp(src: str, dst: Path, resampling: str) -> None:
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    overviews = sorted((COLL / "overviews").glob("io-lulc-*-overview.tif"))
     if argv:
-        overviews = [p for p in overviews if f"-{argv[0]}-" in p.name]
-    if not overviews:
-        raise SystemExit("no overview; run tools/make_overview.py")
-    ovr = overviews[-1]
+        name = f"io-lulc-{int(argv[0])}-overview.tif"
+        local = COLL / "overviews" / name
+        ovr = str(local) if local.exists() else f"/vsicurl/{PUBLIC_BASE}/{COLLECTION_ID}/overviews/{name}"
+    else:
+        overviews = sorted((COLL / "overviews").glob("io-lulc-*-overview.tif"))
+        if not overviews:
+            raise SystemExit("no overview; run tools/make_overview.py or name a published year")
+        ovr = str(overviews[-1])
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         wms = tmp / "basemap.xml"
         wms.write_text(BASEMAP)
         warp(str(wms), tmp / "base.tif", "bilinear")
-        warp(str(ovr), tmp / "lulc.tif", "nearest")
+        warp(ovr, tmp / "lulc.tif", "nearest")
         with rasterio.open(tmp / "base.tif") as src:
             base = np.moveaxis(src.read([1, 2, 3]), 0, -1)
         with rasterio.open(tmp / "lulc.tif") as src:
@@ -80,7 +87,7 @@ def main(argv=None) -> int:
     out[mask] = lut[classes[mask]]
     dest = COLL / "thumbnail.png"
     Image.fromarray(out).save(dest, optimize=True)
-    print(f"wrote {dest} from {ovr.name}: {share:.1%} data pixels")
+    print(f"wrote {dest} from {ovr.rsplit('/', 1)[-1]}: {share:.1%} data pixels")
     return 0
 
 

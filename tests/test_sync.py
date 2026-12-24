@@ -77,7 +77,8 @@ with tempfile.TemporaryDirectory() as d:
     check("changed=true" in out and "years=2026" in out, f"outputs: {out!r}")
     overviews = [a for s, a in steps if s == "make_overview.py"]
     check(len(overviews) == 1 and overviews[0][0] == "2026", f"one overview for 2026: {overviews}")
-    check("make_thumbnail.py" in names, "a new newest year re-renders the thumbnail")
+    check([a for s_, a in steps if s_ == "make_thumbnail.py"] == [("2026",)],
+          "a new newest year re-renders the thumbnail from that year")
     order = [n for n in names if n != "make_overview.py"]
     check(order == ["listing.py", "checksums.py", "fetch_stac.py", "build_items.py",
                     "make_thumbnail.py", "assemble.py"], f"step order: {order}")
@@ -96,8 +97,9 @@ with tempfile.TemporaryDirectory() as d:
     rc, names, steps, out, report = run_main(tmp, older, [("01C_2023.tif", 9, "d1")])
     check(report["removed_years"] == [2024] and report["years"] == [],
           f"a withdrawn year is reported: {report}")
-    check("make_thumbnail.py" in names and "make_overview.py" not in names,
-          "a withdrawn newest year re-renders the thumbnail from the year before")
+    thumbs = [a for s_, a in steps if s_ == "make_thumbnail.py"]
+    check(thumbs == [("2023",)] and "make_overview.py" not in names,
+          f"a withdrawn newest year re-renders the thumbnail from 2023: {thumbs}")
 
     # a fresh checkout has no work/: it must exist before listing.py writes
     nested = tmp / "fresh" / "work" / "listing.parquet"

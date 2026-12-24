@@ -111,7 +111,7 @@ def output(**values: str) -> None:
                 fh.write(f"{k}={v}\n")
 
 
-def rebuild(years: list[int], thumbnail: bool) -> None:
+def rebuild(years: list[int], thumbnail: int | None) -> None:
     if not CHECKSUMS.exists():
         fetch_checksums()
     run("checksums.py", str(LISTING), str(CHECKSUMS))
@@ -120,8 +120,10 @@ def rebuild(years: list[int], thumbnail: bool) -> None:
     for year in years:
         run("make_overview.py", str(year), str(COLL / "overviews" / f"io-lulc-{year}-overview.tif"))
     # before assemble.py, which records the thumbnail's size and checksum
-    if thumbnail:
-        run("make_thumbnail.py")
+    if thumbnail is not None:
+        # named explicitly: in a fresh checkout only the rebuilt overviews are
+        # local, and make_thumbnail.py reads any other year from the bucket
+        run("make_thumbnail.py", str(thumbnail))
     run("assemble.py")
 
 
@@ -160,7 +162,7 @@ def main() -> int:
     new_years = sorted({year_of(k) for k in new} - {None})
     old_years = sorted({year_of(k) for k in old} - {None})
     newest_moved = bool(new_years) and (not old_years or old_years[-1] != new_years[-1])
-    thumbnail = bool(new_years) and (new_years[-1] in years or newest_moved)
+    thumbnail = new_years[-1] if new_years and (new_years[-1] in years or newest_moved) else None
     rebuild(years, thumbnail)
     output(changed="true", years=",".join(str(y) for y in years))
     print("\nrebuilt; publish with tools/publish.py, then tools/publish_state.py")

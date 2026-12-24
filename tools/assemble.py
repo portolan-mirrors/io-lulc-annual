@@ -234,17 +234,21 @@ def nav_url(year: int, zone: str) -> str:
     return browser_url(f"{COLLECTION_ID}/{year}/{zone}/catalog.json")
 
 
-def iso(value) -> str:
-    """An item time as RFC 3339 text; rows read back from Parquet hold datetimes."""
-    if isinstance(value, str):
-        return value
-    text = value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-    return text
+def as_datetime(value) -> datetime:
+    """An item time as an aware datetime; Parquet rows hold datetimes, JSON text."""
+    if isinstance(value, datetime):
+        return value.astimezone(timezone.utc)
+    return datetime.fromisoformat(str(value).replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
+def rfc3339(value: datetime) -> str:
+    return value.isoformat().replace("+00:00", "Z")
 
 
 def interval(items: list[dict]) -> tuple[str, str]:
-    return (min(iso(i["properties"]["start_datetime"]) for i in items),
-            max(iso(i["properties"]["end_datetime"]) for i in items))
+    """The earliest start and latest end, compared as times, not as text."""
+    return (rfc3339(min(as_datetime(i["properties"]["start_datetime"]) for i in items)),
+            rfc3339(max(as_datetime(i["properties"]["end_datetime"]) for i in items)))
 
 
 def overview_asset(year: int, latest: bool, span: tuple[str, str]) -> dict | None:
@@ -418,7 +422,10 @@ def main() -> None:
         if asset is not None:
             assets[key] = asset
         elif key in assets:
+            # a retained overview follows its year's roles and interval
+            span = interval(per_year[year])
             assets[key]["roles"] = ["visual", "overview"] if latest else ["overview"]
+            assets[key]["start_datetime"], assets[key]["end_datetime"] = span
     for key, asset in assets.items():
         href = asset.get("href", "")
         if href.startswith("./") and not key.startswith("overview-") and key != "items":

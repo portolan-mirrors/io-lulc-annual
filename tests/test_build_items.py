@@ -105,3 +105,14 @@ check(b[0] <= 10.00000004 and b[1] <= -79.99995554068569 and b[2] >= 11.00000006
 if failures:
     raise SystemExit(f"{len(failures)} failure(s)")
 print("OK: build_items tests passed")
+
+# assemble.interval compares times, not text: .995Z is later than :59Z
+import assemble  # noqa: E402
+
+span = assemble.interval([
+    {"properties": {"start_datetime": "2024-01-01T00:00:00Z", "end_datetime": "2024-12-31T23:59:59Z"}},
+    {"properties": {"start_datetime": "2024-01-01T00:00:00Z", "end_datetime": "2024-12-31T23:59:59.995000Z"}},
+])
+if span != ("2024-01-01T00:00:00Z", "2024-12-31T23:59:59.995000Z"):
+    raise SystemExit(f"FAIL  interval compared as text: {span}")
+print("OK: interval tests passed")
