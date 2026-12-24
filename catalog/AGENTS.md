@@ -1,37 +1,25 @@
-# AGENTS.md — Example Catalog
+# Agent guide: Impact Observatory 10 m Annual Land Use Land Cover
 
-Guidance for AI agents and automated clients working with this catalog.
+Every claim in a guide in this catalog is quoted from a source or measured from
+the data.
 
-**One rule survives every edit to this file.** Every claim here is either quoted
-from a source or measured from the data. If you cannot point at where a fact
-came from, it does not belong in this file. An agent acting on an invented join
-key or an invented column name produces a confident wrong answer, and nothing
-downstream catches it.
+This catalog has one collection, [`io-lulc-annual`](io-lulc-annual/AGENTS.md).
+Read its agent guide for the columns, quirks and recipes.
 
-## What this catalog holds
+- Start from the item index, not from the JSON tree:
+  `https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet`.
+  The tree holds one JSON file per tile and year, under year and UTM zone
+  subcatalogs.
+- The pixels are in Impact Observatory's bucket, not here. Asset hrefs point at
+  `https://io-10m-annual-lulc.s3.us-west-2.amazonaws.com/`. Reads need no
+  credentials.
+- The rasters are categorical. Reproject or resample them with `nearest` or
+  `mode`, never with an averaging method.
 
-TODO(setup): the collections, and what each one covers. Name the public root
-URL so a client that arrived here by another route can orient itself.
+Count the items per year:
 
-## How to read it
-
-TODO(setup): one worked query per format you publish, each one run against the
-published files before it was written down.
-
-## Join keys
-
-TODO(setup): the columns that join collections to each other, and their types.
-State which side is unique. If no two collections join, say that instead.
-
-## Quirks that produce silently wrong answers
-
-TODO(setup): the traps. A projection that is not WGS84, so lengths come out in
-feet. A column whose name differs from the one the source documentation uses. A
-category field with inconsistent casing. A geometry column that GDAL names
-`geometry_bbox` where the query you copied says `bbox`. These are the entries
-that earn this file, so write them as you find them.
-
-## Structure
-
-Assets and structural links resolve relative to the object that carries them.
-Catalogs here carry no `self` link, so a client tracks its own location.
+```sql
+SELECT year, count(*) AS tiles
+FROM read_parquet('https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/items.parquet')
+GROUP BY year ORDER BY year;
+```

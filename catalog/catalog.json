@@ -2,15 +2,22 @@
   "type": "Catalog",
   "stac_version": "1.1.0",
   "stac_extensions": [
-    "https://schemas.portolan-sdi.org/portolan/v0.2.0/schema.json"
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
   ],
-  "id": "example-catalog",
-  "title": "Example Catalog",
-  "description": "TODO(setup): one or two sentences saying what this catalog holds, who produced the data, and who it is for. A person and an agent both read this first.",
+  "id": "io-lulc-annual",
+  "title": "Impact Observatory 10 m Annual Land Use Land Cover",
+  "description": "A Portolan mirror of Impact Observatory's global 10 m land use and land cover maps, one map per year from 2017, made with Esri and Microsoft from Sentinel-2 imagery. The COGs stay in Impact Observatory's public bucket on AWS; this catalog adds item JSON, a stac-geoparquet index, a global overview per year, a style and the class legend. Read the [agent guide](AGENTS.md) before querying.",
+  "updated": "2026-12-24T22:06:44Z",
   "links": [
     {
       "rel": "root",
       "href": "./catalog.json",
+      "type": "application/json",
+      "title": "Impact Observatory 10 m Annual Land Use Land Cover"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/io-lulc-annual/catalog.json",
       "type": "application/json"
     },
     {
@@ -26,14 +33,40 @@
       "title": "Catalog agent guide"
     },
     {
+      "rel": "child",
+      "href": "./io-lulc-annual/collection.json",
+      "type": "application/json",
+      "title": "10 m Annual Land Use Land Cover (9-class), 2017 onward"
+    },
+    {
+      "rel": "icon",
+      "href": "./_assets/logo.png",
+      "type": "image/png",
+      "title": "Impact Observatory"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/io-lulc-annual/catalog.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
       "rel": "vcs",
-      "href": "https://github.com/TODO(setup)",
+      "href": "https://github.com/portolan-mirrors/io-lulc-annual",
+      "type": "text/html",
       "title": "Source repository"
     },
     {
       "rel": "issues",
-      "href": "https://github.com/TODO(setup)/issues",
-      "title": "Issue tracker"
+      "href": "https://github.com/portolan-mirrors/io-lulc-annual/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/io-lulc-annual",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
     }
   ]
 }

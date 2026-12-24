@@ -1,32 +1,30 @@
-# Example Catalog
+# Impact Observatory 10 m Annual Land Use Land Cover
 
-TODO(setup): replace this file. It is the front door to the published catalog,
-the page people land on at the public base URL. It is not the same document as
-the README in the repository root, which is never published.
+[Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/io-lulc-annual/catalog.json) · [Source repository](https://github.com/portolan-mirrors/io-lulc-annual) · [Report a problem](https://github.com/portolan-mirrors/io-lulc-annual/issues) · [Hosting repository](https://source.coop/portolan-mirrors/io-lulc-annual)
 
-## What is here
+A Portolan mirror of the global 10 m land use and land cover maps that
+[Impact Observatory](https://www.impactobservatory.com/global_maps) makes with
+Esri and Microsoft from Sentinel-2 imagery: one map per year from 2017, in nine
+classes. The maps are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-TODO(setup): the datasets, in one paragraph. Say what each collection covers,
-the area and the time range, and what a reader can do with it.
+The 10 m COGs stay in Impact Observatory's public `io-10m-annual-lulc` bucket on
+AWS. This catalog adds what the bucket lacks: one STAC item per tile and year
+with its size and sha256, a stac-geoparquet index of all items, a global
+overview COG per year, styles in the publisher's colors, and documentation. A
+scheduled job adds a new year when Impact Observatory publishes one.
 
-## License
+Read the [agent guide](AGENTS.md) before querying.
 
-TODO(setup): the SPDX identifier, or `other` with a link to the terms. Say who
-holds the rights and what a reuser has to attribute.
+## Contents
 
-## Provenance
+| Collection | What it holds | Docs |
+|---|---|---|
+| [10 m Annual Land Use Land Cover (9-class)](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/collection.json) | One item per tile and year, grouped by year and UTM zone, with the item index and the yearly overviews | [README](io-lulc-annual/README.md) · [AGENTS](io-lulc-annual/AGENTS.md) |
 
-TODO(setup): where the data came from. Say whether this catalog is the official
-publication from the producing organization, or a mirror of someone else's data.
-If it is a mirror, link the upstream and say how often it syncs.
+## Maintainer
 
-## Access
-
-TODO(setup): one query someone can run without downloading anything, against a
-real published file. Run it before you paste it.
-
-```sql
--- Example shape. Replace the URL and the columns with your own.
-INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;
-SELECT count(*) FROM 'https://example.invalid/prefix/collection/data.parquet';
-```
+This mirror is maintained by Portolan Mirrors (nissim@radiant.earth). Report a
+problem with the mirror in the
+[issue tracker](https://github.com/portolan-mirrors/io-lulc-annual/issues). For
+questions about the data itself, contact Impact Observatory at
+hello@impactobservatory.com.

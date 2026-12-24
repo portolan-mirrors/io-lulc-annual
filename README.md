@@ -1,97 +1,124 @@
-# Portolan Catalog Template
+# Impact Observatory 10 m Annual Land Use Land Cover: Portolan mirror
 
-A starting point for a [Portolan](https://www.portolan-sdi.org/) catalog whose
-metadata lives in git. Click **Use this template**, work through
-[SETUP.md](SETUP.md), and you have a repository whose CI validates every change
-before it publishes.
+[Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/io-lulc-annual/catalog.json) · [Source repository](https://github.com/portolan-mirrors/io-lulc-annual) · [Report a problem](https://github.com/portolan-mirrors/io-lulc-annual/issues) · [Hosting repository](https://source.coop/portolan-mirrors/io-lulc-annual)
 
-**`catalog/` is the published catalog.** Everything in it is published.
-Everything outside it never is. That boundary is the whole publish contract,
-and `tools/publish.py` has no flag or config key that widens it.
+The metadata of a git-backed [Portolan](https://www.portolan-sdi.org/) catalog
+of Impact Observatory's global 10 m annual land use and land cover maps (with
+Esri and Microsoft, CC BY 4.0). It is published to Source Cooperative and
+served at <https://data.source.coop/portolan-mirrors/io-lulc-annual/catalog.json>.
+Tracking issue:
+[portolan-data#127](https://github.com/portolan-sdi/portolan-data/issues/127).
+Contact: nissim@radiant.earth.
 
-## Three kinds of file
+The COGs (one per tile and year, about 556 GB in all) are never copied. Items
+link them in place in the publisher's public bucket `s3://io-10m-annual-lulc`
+(`us-west-2`). This mirror publishes the item JSON, a stac-geoparquet index,
+one global overview COG per year (about 31 MB each), two styles, a thumbnail
+and the documentation.
 
-| Kind | Where | Example |
-|---|---|---|
-| Tracked and published | inside `catalog/` | STAC JSON, `README.md`, `AGENTS.md`, thumbnails, logos |
-| Tracked, never published | outside `catalog/` | `tools/`, `tests/`, `docs/`, this README, `catalog.publish.yaml` |
-| Neither | gitignored | GeoParquet, COGs, PMTiles, credentials |
-
-The data lives in object storage next to the published metadata. The
-repository references it by URL and never stores it.
+The published documentation is in [catalog/README.md](catalog/README.md) and
+[catalog/io-lulc-annual/README.md](catalog/io-lulc-annual/README.md).
 
 ## Layout
 
-| Path | What it is |
-|---|---|
-| `catalog/` | The published tree, synced 1:1 to object storage |
-| `catalog.publish.yaml` | Where it publishes, and under what public URL |
-| `tools/publish.py` | The sync. Dry run by default |
-| `tools/upload_data.py` | The data upload. Dry run by default |
-| `tests/` | The gates CI runs on every pull request |
-| `docs/conformance.md` | Any validator finding this catalog accepts, and why |
-| `SETUP.md` | The checklist. Delete it when you are done |
-
-## Publish
-
-```bash
-python3 tools/publish.py            # dry run: what would change
-python3 tools/publish.py --confirm  # upload; needs AWS credentials
+```text
+catalog/
+├── catalog.json, README.md, AGENTS.md, _assets/logo.png
+└── io-lulc-annual/
+    ├── collection.json, README.md, AGENTS.md, thumbnail.png, styles/
+    ├── items.parquet                  generated
+    ├── overviews/io-lulc-<year>-overview.tif   generated
+    └── <year>/<zone>/<tile>-<year>/<tile>-<year>.json   generated
 ```
 
-It never deletes. Removing a file from `catalog/` does not unpublish it, so
-delete the object yourself if that is what you meant.
+One collection, because every year is the same product on the same grid. Year
+subcatalogs, then UTM zone subcatalogs, keep each list under 20 children
+(PORTO-CORE-078). A zone holds at most 19 tiles.
 
-## Upload the data
-
-The data is too large for git, so it lives outside `catalog/`.
-`tools/upload_data.py` carries it to the same bucket prefix. Set `data_dir` in
-`catalog.publish.yaml` to the directory that holds it.
+## Rebuild
 
 ```bash
-python3 tools/upload_data.py            # dry run: what would change
-python3 tools/upload_data.py --confirm  # upload; needs AWS credentials
+uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt
+env -u AWS_PROFILE .venv/bin/python tools/listing.py work/listing.parquet       # list the bucket, anonymous
+env -u AWS_PROFILE .venv/bin/python tools/checksums.py work/listing.parquet work/checksums.parquet
+.venv/bin/python tools/fetch_stac.py work/io-stac-items.ndjson                  # the publisher's STAC API
+.venv/bin/python tools/build_items.py                                           # work/items.ndjson
+for y in $(seq 2017 2025); do
+  .venv/bin/python tools/make_overview.py $y catalog/io-lulc-annual/overviews/io-lulc-$y-overview.tif
+done
+.venv/bin/python tools/assemble.py                                              # items.parquet, tree, tracked fields
+.venv/bin/python tools/make_thumbnail.py
+env -u AWS_PROFILE .venv/bin/python tools/validate_cogs.py                      # rio-cogeo check of a sample
+.venv/bin/python tests/run_all.py                                               # the gates
 ```
 
-Both scripts share one set of rules. `upload_data.py` imports the sentinel
-guard, the content types, the change detection, and the upload pool from
-`publish.py`. It changes one thing, the directory it walks. Only the suffixes
-in its allow-list upload, so staged scratch files stay out of the bucket.
+`tools/checksums.py` streams every COG once (about 556 GB from `us-west-2`;
+about 11 minutes on an EC2 instance in that region with 16 workers). Given an
+existing checksum table it hashes only new or replaced objects. GDAL
+(`gdalwarp`, `gdal_translate`) must be on `PATH`. The gates also need `rashid`
+(`pip install 'rashid>=0.5.2,<0.6.0'`) and `stac-node-validator`
+(`npm install --global stac-node-validator@2.0.0`).
 
-## Test
+## How this mirror stays current
+
+`.github/workflows/sync.yml` runs weekly (Tuesday 05:23 UTC) and on demand,
+with `force` and `dry_run` inputs. No agent or person takes part.
+
+1. `tools/sync.py` lists the upstream bucket (about 6,700 objects, seconds,
+   anonymous) and compares it on (key, size, ETag) with the listing the
+   published catalog was built from, kept at
+   `https://data.source.coop/portolan-mirrors/io-lulc-annual/sync/listing.parquet`.
+2. No difference: the run stops. Nothing is hashed or published.
+3. A difference, such as a new year (about 760 new `<tile>_<year>.tif` keys) or
+   a reprocessed tile: it hashes only the new and replaced COGs, reusing
+   `sync/checksums.parquet`; fetches the publisher's STAC items; rebuilds the
+   items; rebuilds the overview of each year that changed; rewrites the tree
+   and `items.parquet`; and re-renders the thumbnail when the newest year
+   changed. A new year needs no code change: its subcatalog, overview asset and
+   the default style's year are all derived from the items.
+4. It runs `tests/run_all.py`, publishes the catalog (only files whose bytes
+   changed are uploaded), runs the documented queries against the bucket, and
+   last writes the new sync state.
+5. A second job, without cloud credentials, commits the tracked files the
+   rebuild rewrites. A third opens or updates one "Scheduled sync failed" issue.
+
+Cadence: the AWS registry entry says "A new year is made available annually",
+and earlier years have been reprocessed in place, so weekly catches either
+within a week.
+
+Credentials: the job assumes the org-wide role
+`arn:aws:iam::939788573396:role/source-coop-portolan-mirrors` through GitHub
+OIDC (`id-token: write`) and writes
+`s3://us-west-2.opendata.source.coop/portolan-mirrors/io-lulc-annual`. No
+repository secret is involved.
+
+`check-docs.yml` runs every documented SQL query and claim check against the
+published index weekly, and opens an issue when one fails.
+
+What to check when the sync fails:
+
+- **The publisher's STAC API lags the bucket.** `build_items.py` stops when an
+  object has no STAC item, or the reverse. Nothing is published, and the next
+  run retries. If it persists, report it to Impact Observatory.
+- **Gates failed.** Nothing was published. Fix the tools and run the workflow
+  with `force`.
+- **Commit job failed after a publish.** The bucket is ahead of git, and CI's
+  `--from-published` diff fails. Rerun the commit job from the run page.
+- **The schedule stopped.** GitHub disables a schedule after 60 days with no
+  repository activity. Re-enable it in the Actions tab.
+
+## Publishing by hand
 
 ```bash
-python3 tests/run_all.py
+eval "$(~/.cargo/bin/source-coop creds --format env)"
+env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy            # dry run
+env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy --confirm
+env -u AWS_PROFILE .venv/bin/python tools/publish_state.py --via-proxy --confirm
 ```
 
-| Gate | What it checks |
-|---|---|
-| `test_setup.py` | Template placeholders are all edited, or all untouched |
-| `test_links.py` | Every relative link and asset href resolves |
-| `test_publish.py` | Nothing outside `catalog/` can be uploaded |
-| `test_upload_data.py` | Only staged files with an allowed suffix upload |
-| `test_stac_valid.py` | Valid STAC 1.1.0 and declared extensions, via `stac-node-validator` |
-| `test_conformance.py` | Portolan conformance, via `rashid` |
-
-Both validator gates fail when their tools are absent. CI installs both.
-For local runs, install them first (Node.js 22.12.0 or newer is required):
-
-```bash
-python -m pip install 'rashid>=0.5.2,<0.6.0'
-npm install --global stac-node-validator@2.0.0
-```
-
-## What this template does not decide
-
-How a published catalog points back at the repository that maintains it. Three
-encodings are in use across real catalogs and none is standardized, so this
-template ships none of them rather than freezing one in by default. The
-tradeoffs are in
-[portolan-spec#145](https://github.com/portolan-sdi/portolan-spec/issues/145)
-and in the
-[git-backed catalogs guidance](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md).
+`publish.py` uploads `catalog/` 1:1 and never deletes.
 
 ## License
 
-Apache-2.0, covering the tooling in this repository. The data you catalog
-carries its own license, which belongs in `catalog/README.md`.
+The catalog metadata in this repository is under the [LICENSE](LICENSE) of the
+template. The data is CC BY 4.0 by Impact Observatory and Esri.

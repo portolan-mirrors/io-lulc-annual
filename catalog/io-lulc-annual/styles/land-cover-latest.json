@@ -1,0 +1,40 @@
+{
+  "version": 8,
+  "name": "Land use and land cover 2025",
+  "metadata": {
+    "io:year": "latest",
+    "portolan:description": "Land use and land cover in the latest year of the series, from that year's global overview COG, in the color table Impact Observatory embeds in every tile. No data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "lulc": {
+      "type": "raster",
+      "url": "cog://https://data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/overviews/io-lulc-2025-overview.tif",
+      "tileSize": 256,
+      "maxzoom": 7,
+      "attribution": "Impact Observatory, Esri, Microsoft (CC BY 4.0)"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "lulc",
+      "type": "raster",
+      "source": "lulc",
+      "paint": {
+        "raster-resampling": "nearest"
+      }
+    }
+  ]
+}

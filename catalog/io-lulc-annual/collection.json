@@ -1,0 +1,1509 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json"
+  ],
+  "id": "io-lulc-annual",
+  "title": "10 m Annual Land Use Land Cover (9-class), 2017 onward",
+  "description": "Impact Observatory's annual global maps of land use and land cover at 10 m, made with Esri and Microsoft from Sentinel-2 L2A imagery. Each year is one map in nine classes (water, trees, flooded vegetation, crops, built area, bare ground, snow/ice, clouds, rangeland), cut into tiles on the Sentinel-2 UTM grid. Each item is one tile and year, and links its COG in place in Impact Observatory's public `io-10m-annual-lulc` bucket on AWS. The publisher states an assessed average accuracy of over 75% for each map. Read the [README](README.md) for the class definitions and known issues, and the [agent guide](AGENTS.md) before querying.",
+  "keywords": [
+    "land cover",
+    "land use",
+    "LULC",
+    "Sentinel-2",
+    "deep learning",
+    "annual",
+    "global",
+    "10 m",
+    "Impact Observatory",
+    "Esri",
+    "AWS Open Data"
+  ],
+  "license": "CC-BY-4.0",
+  "providers": [
+    {
+      "name": "Impact Observatory",
+      "roles": [
+        "producer",
+        "processor",
+        "licensor"
+      ],
+      "url": "https://www.impactobservatory.com/",
+      "description": "Trained the land classification model, produces each annual map and publishes the io-10m-annual-lulc bucket and its STAC API."
+    },
+    {
+      "name": "Esri",
+      "roles": [
+        "licensor"
+      ],
+      "url": "https://www.esri.com/",
+      "description": "Partner in the dataset; serves it in ArcGIS Living Atlas."
+    },
+    {
+      "name": "Microsoft",
+      "roles": [
+        "processor"
+      ],
+      "url": "https://planetarycomputer.microsoft.com/",
+      "description": "Partner in the dataset; the Sentinel-2 input came from the Planetary Computer."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host"
+      ],
+      "url": "https://source.coop/portolan-mirrors/io-lulc-annual",
+      "email": "nissim@radiant.earth",
+      "description": "Maintains this mirror's STAC items, item index, overviews and documentation. The COGs stay in Impact Observatory's bucket."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "roles": [
+        "maintainer"
+      ],
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ]
+    }
+  ],
+  "sci:citation": "Karra, Kontgis, et al. \"Global land use/land cover with Sentinel-2 and deep learning.\" IGARSS 2021-2021 IEEE International Geoscience and Remote Sensing Symposium. IEEE, 2021.",
+  "sci:doi": "10.1109/IGARSS47720.2021.9553499",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -79.999955,
+          180.0,
+          83.961347
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2017-01-01T00:00:00Z",
+          "2025-12-31T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-24T22:06:44Z",
+  "item_assets": {
+    "data": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Land use and land cover classes (10 m COG, in place on AWS)",
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "nodata": 0,
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Item index (stac-geoparquet)",
+      "description": "STAC GeoParquet copy of every item in this collection, one row per tile and year. The item JSON is normative.",
+      "roles": [
+        "collection-mirror"
+      ],
+      "file:size": 480683,
+      "file:checksum": "1220ce41e734a10952ef44cdf1ab33b14b3ab4538fe66580df7536db16e9274caff5",
+      "table:row_count": 6654
+    },
+    "overview-2025": {
+      "href": "./overviews/io-lulc-2025-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2025: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2025 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "visual",
+        "overview"
+      ],
+      "start_datetime": "2025-01-01T00:00:00Z",
+      "end_datetime": "2025-12-31T23:59:59Z",
+      "file:size": 31211521,
+      "file:checksum": "1220c39170d6ad2edc4923f73a7de3f8fd088b20e7d9f830ed923597ac9a88cfeda4",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "overview-2024": {
+      "href": "./overviews/io-lulc-2024-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2024: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2024 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "overview"
+      ],
+      "start_datetime": "2024-01-01T00:00:00Z",
+      "end_datetime": "2024-12-31T23:59:59Z",
+      "file:size": 31277736,
+      "file:checksum": "1220790fe7b4377c89b07bb936ce719caa9f926ea0c8d9f00dac3a5ad0165c3414b9",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "overview-2023": {
+      "href": "./overviews/io-lulc-2023-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2023: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2023 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "overview"
+      ],
+      "start_datetime": "2023-01-01T00:00:00Z",
+      "end_datetime": "2023-12-31T23:59:59Z",
+      "file:size": 31072984,
+      "file:checksum": "1220fe095e684b28a8e63f81a7411dac0ab3ce84b05eef9d6dc32348d14384c3b61a",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "overview-2022": {
+      "href": "./overviews/io-lulc-2022-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2022: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2022 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "overview"
+      ],
+      "start_datetime": "2022-01-01T00:00:00Z",
+      "end_datetime": "2022-12-31T23:59:59Z",
+      "file:size": 31302362,
+      "file:checksum": "12205b695feb56d100c95a03c947e84704cdee3dc9934168aeda6007fec4939b5f52",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "overview-2021": {
+      "href": "./overviews/io-lulc-2021-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2021: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2021 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "overview"
+      ],
+      "start_datetime": "2021-01-01T00:00:00Z",
+      "end_datetime": "2021-12-31T23:59:59Z",
+      "file:size": 31701575,
+      "file:checksum": "12209c7e1ea97a493c1eca902ae2fd759d783836f74c9d832496910a3f388ed7dd58",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "overview-2020": {
+      "href": "./overviews/io-lulc-2020-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2020: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2020 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "overview"
+      ],
+      "start_datetime": "2020-01-01T00:00:00Z",
+      "end_datetime": "2020-12-31T23:59:59Z",
+      "file:size": 31435550,
+      "file:checksum": "1220e3a770505c15700514c432a6817729952eca25d0f88b20ab5111151b6a832610",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "overview-2019": {
+      "href": "./overviews/io-lulc-2019-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2019: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2019 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "overview"
+      ],
+      "start_datetime": "2019-01-01T00:00:00Z",
+      "end_datetime": "2019-12-31T23:59:59Z",
+      "file:size": 31376897,
+      "file:checksum": "1220dab2275abe61e97dc9ccefec4aa0b643402d83ab64a34abb404cd4222bb7dca7",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "overview-2018": {
+      "href": "./overviews/io-lulc-2018-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2018: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2018 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "overview"
+      ],
+      "start_datetime": "2018-01-01T00:00:00Z",
+      "end_datetime": "2018-12-31T23:59:59Z",
+      "file:size": 31483115,
+      "file:checksum": "12207eab1974cf9d97a49d3914226701d014280e493200280398a28d2fc04d00f6a8",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "overview-2017": {
+      "href": "./overviews/io-lulc-2017-overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "title": "Land use and land cover 2017: global overview (zoom 7, about 1.2 km)",
+      "description": "Every 2017 tile, read from its coarsest internal overview (about 320 m) and mosaicked to Web Mercator with mode resampling by tools/make_overview.py. For maps of the whole world; use the item COGs for analysis.",
+      "roles": [
+        "overview"
+      ],
+      "start_datetime": "2017-01-01T00:00:00Z",
+      "end_datetime": "2017-12-31T23:59:59Z",
+      "file:size": 32058133,
+      "file:checksum": "122063f9e924980b4110a349397175c8885f67439b8ca2b703b2dbe8f4083144fbcb",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        32768,
+        32768
+      ],
+      "proj:transform": [
+        1222.99245256282,
+        0.0,
+        -20037508.342789244,
+        0.0,
+        -1222.99245256282,
+        20037508.342789244
+      ],
+      "nodata": 0,
+      "bands": [
+        {
+          "name": "lulc",
+          "description": "Land use and land cover class (see classification:classes)",
+          "data_type": "uint8",
+          "nodata": 0,
+          "raster:spatial_resolution": 10,
+          "raster:sampling": "area"
+        }
+      ],
+      "classification:classes": [
+        {
+          "value": 0,
+          "name": "no_data",
+          "title": "No data",
+          "nodata": true,
+          "description": "No data: outside the tile footprint."
+        },
+        {
+          "value": 1,
+          "name": "water",
+          "title": "Water",
+          "color_hint": "419BDF",
+          "description": "Areas where water was predominantly present throughout the year; may not cover areas with sporadic or ephemeral water; contains little to no sparse vegetation, no rock outcrop nor built up features like docks; examples: rivers, ponds, lakes, oceans, flooded salt plains."
+        },
+        {
+          "value": 2,
+          "name": "trees",
+          "title": "Trees",
+          "color_hint": "397D49",
+          "description": "Any significant clustering of tall (~15 feet or higher) dense vegetation, typically with a closed or dense canopy; examples: wooded vegetation, clusters of dense tall vegetation within savannas, plantations, swamp or mangroves (dense/tall vegetation with ephemeral water or canopy too thick to detect water underneath)."
+        },
+        {
+          "value": 4,
+          "name": "flooded_vegetation",
+          "title": "Flooded vegetation",
+          "color_hint": "7A87C6",
+          "description": "Areas of any type of vegetation with obvious intermixing of water throughout a majority of the year; seasonally flooded area that is a mix of grass/shrub/trees/bare ground; examples: flooded mangroves, emergent vegetation, rice paddies and other heavily irrigated and inundated agriculture."
+        },
+        {
+          "value": 5,
+          "name": "crops",
+          "title": "Crops",
+          "color_hint": "E49635",
+          "description": "Human planted/plotted cereals, grasses, and crops not at tree height; examples: corn, wheat, soy, fallow plots of structured land."
+        },
+        {
+          "value": 7,
+          "name": "built_area",
+          "title": "Built area",
+          "color_hint": "C4281B",
+          "description": "Human made structures; major road and rail networks; large homogenous impervious surfaces including parking structures, office buildings and residential housing; examples: houses, dense villages / towns / cities, paved roads, asphalt."
+        },
+        {
+          "value": 8,
+          "name": "bare_ground",
+          "title": "Bare ground",
+          "color_hint": "A59B8F",
+          "description": "Areas of rock or soil with very sparse to no vegetation for the entire year; large areas of sand and deserts with no to little vegetation; examples: exposed rock or soil, desert and sand dunes, dry salt flats/pans, dried lake beds, mines."
+        },
+        {
+          "value": 9,
+          "name": "snow_ice",
+          "title": "Snow/ice",
+          "color_hint": "A8EBFF",
+          "description": "Large homogenous areas of permanent snow or ice, typically only in mountain areas or highest latitudes; examples: glaciers, permanent snowpack, snow fields."
+        },
+        {
+          "value": 10,
+          "name": "clouds",
+          "title": "Clouds",
+          "color_hint": "616161",
+          "description": "No land cover information due to persistent cloud cover."
+        },
+        {
+          "value": 11,
+          "name": "rangeland",
+          "title": "Rangeland",
+          "color_hint": "E3E2C3",
+          "description": "Open areas covered in homogenous grasses with little to no taller vegetation; wild cereals and grasses with no obvious human plotting (i.e., not a plotted field); examples: natural meadows and fields with sparse to no tree cover, open savanna with few to no trees, parks/golf courses/lawns, pastures. Mix of small clusters of plants or single plants dispersed on a landscape that shows exposed soil or rock; scrub-filled clearings within dense forests that are clearly not taller than trees; examples: moderate to sparse cover of bushes, shrubs and tufts of grass, savannas with very sparse grasses, trees or other plants."
+        }
+      ]
+    },
+    "style": {
+      "href": "./styles/land-cover-latest.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Land cover, latest year (Impact Observatory colors)",
+      "description": "MapLibre style over the newest year's global overview COG (cog:// protocol), in the publisher's class colors.",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "file:size": 1214,
+      "file:checksum": "12209905b5ad4a2c06ba74888a353884b1b2085b75b6523a6dd48d5142acac03e286"
+    },
+    "style-first-year": {
+      "href": "./styles/land-cover-first-year.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Land cover, first year (Impact Observatory colors)",
+      "description": "The same style over the first year's global overview, to compare with the latest year.",
+      "roles": [
+        "style"
+      ],
+      "file:size": 1212,
+      "file:checksum": "12208112e53cb1137ac2b49881c687b6162b99e189252022faeb5b98ffa5954b6745"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "title": "Thumbnail",
+      "roles": [
+        "thumbnail"
+      ],
+      "description": "The newest year's global overview over Esri World Light Gray, rendered from the default style.",
+      "file:size": 145260,
+      "file:checksum": "1220fdf72d85e7a2d3b69525c73bc056f4e2b2332ccbba72fa1fe7493cc710bacfcd"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Impact Observatory 10 m Annual Land Use Land Cover"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Impact Observatory 10 m Annual Land Use Land Cover"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "via",
+      "href": "https://registry.opendata.aws/io-lulc/",
+      "type": "text/html",
+      "title": "10m Annual Land Use Land Cover (9-class) on the Registry of Open Data on AWS"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://api.impactobservatory.com/stac-aws/collections/io-10m-annual-lulc",
+      "type": "application/json",
+      "title": "Impact Observatory's STAC API collection io-10m-annual-lulc"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.1109/IGARSS47720.2021.9553499",
+      "type": "text/html",
+      "title": "Karra et al. 2021, Global land use/land cover with Sentinel-2 and deep learning"
+    },
+    {
+      "rel": "related",
+      "href": "https://www.arcgis.com/home/item.html?id=cfcb7609de5f478eb7666240902d4d3d",
+      "type": "text/html",
+      "title": "Esri Living Atlas: Sentinel-2 10m Land Use/Land Cover Time Series (class definitions)"
+    },
+    {
+      "rel": "related",
+      "href": "https://www.impactobservatory.com/global_maps",
+      "type": "text/html",
+      "title": "Impact Observatory global maps documentation"
+    },
+    {
+      "rel": "related",
+      "href": "https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02",
+      "type": "text/html",
+      "title": "Planetary Computer copy (io-lulc-annual-v02)"
+    },
+    {
+      "rel": "child",
+      "href": "./2017/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2017 (715 tiles)"
+    },
+    {
+      "rel": "child",
+      "href": "./2018/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2018 (718 tiles)"
+    },
+    {
+      "rel": "child",
+      "href": "./2019/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2019 (737 tiles)"
+    },
+    {
+      "rel": "child",
+      "href": "./2020/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2020 (728 tiles)"
+    },
+    {
+      "rel": "child",
+      "href": "./2021/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2021 (728 tiles)"
+    },
+    {
+      "rel": "child",
+      "href": "./2022/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2022 (757 tiles)"
+    },
+    {
+      "rel": "child",
+      "href": "./2023/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2023 (757 tiles)"
+    },
+    {
+      "rel": "child",
+      "href": "./2024/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2024 (757 tiles)"
+    },
+    {
+      "rel": "child",
+      "href": "./2025/catalog.json",
+      "type": "application/json",
+      "title": "Land use and land cover 2025 (757 tiles)"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/io-lulc-annual/io-lulc-annual/collection.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/io-lulc-annual",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/io-lulc-annual/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/io-lulc-annual",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ],
+  "io:source_updated": "2026-12-17T03:26:22+00:00",
+  "summaries": {
+    "year": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "proj:code": [
+      "EPSG:32601",
+      "EPSG:32602",
+      "EPSG:32603",
+      "EPSG:32604",
+      "EPSG:32605",
+      "EPSG:32606",
+      "EPSG:32607",
+      "EPSG:32608",
+      "EPSG:32609",
+      "EPSG:32610",
+      "EPSG:32611",
+      "EPSG:32612",
+      "EPSG:32613",
+      "EPSG:32614",
+      "EPSG:32615",
+      "EPSG:32616",
+      "EPSG:32617",
+      "EPSG:32618",
+      "EPSG:32619",
+      "EPSG:32620",
+      "EPSG:32621",
+      "EPSG:32622",
+      "EPSG:32623",
+      "EPSG:32624",
+      "EPSG:32625",
+      "EPSG:32626",
+      "EPSG:32627",
+      "EPSG:32628",
+      "EPSG:32629",
+      "EPSG:32630",
+      "EPSG:32631",
+      "EPSG:32632",
+      "EPSG:32633",
+      "EPSG:32634",
+      "EPSG:32635",
+      "EPSG:32636",
+      "EPSG:32637",
+      "EPSG:32638",
+      "EPSG:32639",
+      "EPSG:32640",
+      "EPSG:32641",
+      "EPSG:32642",
+      "EPSG:32643",
+      "EPSG:32644",
+      "EPSG:32645",
+      "EPSG:32646",
+      "EPSG:32647",
+      "EPSG:32648",
+      "EPSG:32649",
+      "EPSG:32650",
+      "EPSG:32651",
+      "EPSG:32652",
+      "EPSG:32653",
+      "EPSG:32654",
+      "EPSG:32655",
+      "EPSG:32656",
+      "EPSG:32657",
+      "EPSG:32658",
+      "EPSG:32659",
+      "EPSG:32660",
+      "EPSG:32701",
+      "EPSG:32702",
+      "EPSG:32703",
+      "EPSG:32704",
+      "EPSG:32705",
+      "EPSG:32706",
+      "EPSG:32707",
+      "EPSG:32708",
+      "EPSG:32709",
+      "EPSG:32710",
+      "EPSG:32711",
+      "EPSG:32712",
+      "EPSG:32713",
+      "EPSG:32714",
+      "EPSG:32715",
+      "EPSG:32716",
+      "EPSG:32717",
+      "EPSG:32718",
+      "EPSG:32719",
+      "EPSG:32720",
+      "EPSG:32721",
+      "EPSG:32722",
+      "EPSG:32723",
+      "EPSG:32724",
+      "EPSG:32725",
+      "EPSG:32726",
+      "EPSG:32727",
+      "EPSG:32728",
+      "EPSG:32729",
+      "EPSG:32730",
+      "EPSG:32731",
+      "EPSG:32732",
+      "EPSG:32733",
+      "EPSG:32734",
+      "EPSG:32735",
+      "EPSG:32736",
+      "EPSG:32737",
+      "EPSG:32738",
+      "EPSG:32739",
+      "EPSG:32740",
+      "EPSG:32741",
+      "EPSG:32742",
+      "EPSG:32743",
+      "EPSG:32744",
+      "EPSG:32745",
+      "EPSG:32746",
+      "EPSG:32747",
+      "EPSG:32748",
+      "EPSG:32749",
+      "EPSG:32750",
+      "EPSG:32751",
+      "EPSG:32752",
+      "EPSG:32753",
+      "EPSG:32754",
+      "EPSG:32755",
+      "EPSG:32756",
+      "EPSG:32757",
+      "EPSG:32758",
+      "EPSG:32759",
+      "EPSG:32760"
+    ]
+  }
+}
